@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Cân Bằng Hóa Học - Hóa 11</title>
+    <!-- Tải Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito & JetBrains Mono cho công thức -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #e8f5e9 50%, #e3f2fd 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng bong bóng hóa học bay lơ lửng nền */
+        .bubble-bg {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(20, 184, 166, 0.15));
+            box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(110vh) scale(0.8);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.7;
+            }
+            80% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-15vh) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Hiệu ứng rung khi trả lời sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Hiệu ứng nảy nhẹ khi trả lời đúng */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            70% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+
+        /* Hiệu ứng sủi bọt bình tam giác */
+        @keyframes flaskBubble {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.8; }
+            50% { transform: translateY(-6px) scale(1.2); opacity: 1; }
+        }
+        .flask-dot-1 { animation: flaskBubble 2s infinite ease-in-out; }
+        .flask-dot-2 { animation: flaskBubble 2.4s infinite ease-in-out 0.5s; }
+        .flask-dot-3 { animation: flaskBubble 1.8s infinite ease-in-out 1s; }
+
+        /* Tùy chỉnh thanh cuộn cho bảng tóm tắt */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #99f6e4;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #14b8a6;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-center p-3 sm:p-6 relative">
+
+    <!-- Container chứa các bong bóng hóa học nền -->
+    <div id="bubbles-container" aria-hidden="true"></div>
+
+    <!-- Nút điều khiển âm thanh góc trên bên phải -->
+    <div class="fixed top-3 right-3 sm:top-5 sm:right-5 z-50">
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="Bật / Tắt âm thanh"
+            class="bg-white/90 backdrop-blur-md hover:bg-teal-50 text-teal-700 border-2 border-teal-200 shadow-md rounded-2xl p-2.5 sm:px-4 sm:py-2 flex items-center gap-2 font-bold transition-all active:scale-95">
+            <span id="sound-icon" class="text-xl">🔊</span>
+            <span id="sound-label" class="hidden sm:inline text-sm">Âm thanh: Bật</span>
+        </button>
+    </div>
+
+    <!-- KHUNG CHÍNH CỦA ỨNG DỤNG -->
+    <main class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-teal-100 overflow-hidden z-10 transition-all duration-300">
+        
+        <!-- ==================== MÀN HÌNH 1: BẮT ĐẦU ==================== -->
+        <section id="start-screen" class="p-6 sm:p-10 text-center animate-pop">
+            <!-- Biểu tượng Phòng thí nghiệm SVG -->
+            <div class="flex justify-center items-center gap-4 mb-5">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-teal-50 rounded-2xl flex items-center justify-center border-2 border-teal-200 shadow-inner">
+                    <svg class="w-11 h-11 sm:w-14 sm:h-14 text-teal-600" viewBox="0 0 64 64" fill="none">
+                        <path d="M24 8H40M27 8V22L13 48C11.5 50.8 13.5 54 16.7 54H47.3C50.5 54 52.5 50.8 51 48L37 22V8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M18 40H46L49.5 47.5C50.3 49.2 49.1 51 47.2 51H16.8C14.9 51 13.7 49.2 14.5 47.5L18 40Z" fill="#14B8A6" fill-opacity="0.35"/>
+                        <circle class="flask-dot-1" cx="27" cy="45" r="2.5" fill="#0D9488"/>
+                        <circle class="flask-dot-2" cx="36" cy="43" r="2" fill="#F59E0B"/>
+                        <circle class="flask-dot-3" cx="32" cy="35" r="2.5" fill="#0284C7"/>
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <span class="inline-block bg-amber-100 text-amber-800 text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-1 border border-amber-300">
+                        Hóa học 11 • GDPT 2018
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-sky-600 to-emerald-600 leading-tight">
+                        ĐẤU TRƯỜNG<br class="sm:hidden"> CÂN BẰNG HÓA HỌC
+                    </h1>
+                </div>
+            </div>
+
+            <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed">
+                Khám phá bí mật của <strong class="text-teal-700">phản ứng thuận nghịch</strong>, <strong class="text-sky-700">trạng thái cân bằng động</strong>, hằng số <strong class="text-teal-700">K<sub>c</sub></strong> và <strong class="text-amber-600">nguyên lí Le Chatelier</strong> qua 10 thử thách phòng thí nghiệm!
+            </p>
+
+            <!-- Khung luật chơi -->
+            <div class="bg-gradient-to-br from-sky-50 to-teal-50 rounded-2xl p-4 sm:p-5 mb-6 border border-teal-100 text-left grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-white/80 rounded-xl p-3 border border-sky-100 flex items-start gap-2.5">
+                    <span class="text-2xl">⏱️</span>
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 text-sm">20 Giây / Câu</h3>
+                        <p class="text-xs text-slate-600">Trả lời càng nhanh, điểm thưởng tốc độ càng cao.</p>
+                    </div>
+                </div>
+                <div class="bg-white/80 rounded-xl p-3 border border-teal-100 flex items-start gap-2.5">
+                    <span class="text-2xl">🔥</span>
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 text-sm">Chuỗi Combo</h3>
+                        <p class="text-xs text-slate-600">Đúng liên tiếp nhận thêm điểm thưởng bùng nổ.</p>
+                    </div>
+                </div>
+                <div class="bg-white/80 rounded-xl p-3 border border-amber-100 flex items-start gap-2.5">
+                    <span class="text-2xl">🧪</span>
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 text-sm">Giải Thích Chi Tiết</h3>
+                        <p class="text-xs text-slate-600">Nắm vững bản chất hóa học ngay sau mỗi câu hỏi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form nhập tên người chơi -->
+            <div class="max-w-md mx-auto">
+                <label for="player-name-input" class="block text-left text-sm font-bold text-slate-700 mb-1.5">
+                    🧑‍🔬 Nhập tên Nhà Hóa Học của bạn:
+                </label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="player-name-input" maxlength="25" placeholder="Ví dụ: Minh Anh 11A1..."
+                        class="flex-1 px-4 py-3.5 rounded-2xl border-2 border-teal-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/20 outline-none font-bold text-slate-800 bg-white transition-all"
+                        onkeypress="if(event.key === 'Enter') startGame()">
+                    <button onclick="startGame()"
+                        class="bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-extrabold px-7 py-3.5 rounded-2xl shadow-lg shadow-teal-500/30 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 whitespace-nowrap">
+                        <span>Bắt đầu</span>
+                        <span class="text-lg">🚀</span>
+                    </button>
+                </div>
+                <p id="name-hint" class="text-xs text-slate-400 mt-2 text-left">
+                    * Có thể để trống để chơi với tên mặc định "Nhà Hóa Học Trẻ".
+                </p>
+            </div>
+        </section>
+
+        <!-- ==================== MÀN HÌNH 2: CHƠI GAME ==================== -->
+        <section id="quiz-screen" class="hidden">
+            <!-- Thanh thông tin trên cùng -->
+            <div class="bg-gradient-to-r from-teal-600 to-sky-600 text-white p-4 sm:px-7 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold">
+                        Câu <span id="current-q-num">1</span>/10
+                    </span>
+                    <span id="player-badge" class="text-xs sm:text-sm font-bold text-teal-100 truncate max-w-[130px] sm:max-w-[200px]">
+                        🧑‍🔬 Nhà Hóa Học
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Huy hiệu Combo -->
+                    <div id="combo-badge" class="hidden bg-amber-400 text-amber-950 px-2.5 py-1 rounded-xl text-xs font-black shadow-sm animate-bounce">
+                        🔥 Combo x<span id="combo-count">2</span>
+                    </div>
+                    <!-- Điểm số -->
+                    <div class="bg-white text-teal-800 px-3.5 py-1 rounded-xl font-black text-sm sm:text-base shadow-sm flex items-center gap-1.5">
+                        <span>⭐</span>
+                        <span id="score-display">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh đếm ngược thời gian -->
+            <div class="px-5 sm:px-7 pt-4">
+                <div class="flex justify-between items-center text-xs font-extrabold mb-1.5">
+                    <span class="text-slate-500 uppercase tracking-wider">Thời gian suy nghĩ</span>
+                    <span id="timer-text" class="text-teal-600 text-sm font-black">20s</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                    <div id="timer-bar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-500 rounded-full transition-all duration-100 ease-linear" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Nội dung câu hỏi & Đáp án -->
+            <div class="p-5 sm:p-7">
+                <!-- Nhãn chủ đề nhỏ -->
+                <div class="mb-2">
+                    <span id="question-topic" class="inline-block bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-lg">
+                        Chủ đề: Phản ứng thuận nghịch
+                    </span>
+                </div>
+
+                <!-- Câu hỏi -->
+                <h2 id="question-text" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-relaxed mb-5">
+                    Đang tải câu hỏi...
+                </h2>
+
+                <!-- Danh sách 4 đáp án -->
+                <div id="options-container" class="grid grid-cols-1 gap-3">
+                    <!-- Các nút đáp án sẽ được sinh tự động bằng JavaScript -->
+                </div>
+
+                <!-- Khung giải thích sau khi trả lời -->
+                <div id="explanation-box" class="hidden mt-5 rounded-2xl p-4 sm:p-5 border-2 transition-all animate-pop">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="text-2xl sm:text-3xl shrink-0 mt-0.5">💡</div>
+                        <div class="flex-1">
+                            <h3 id="feedback-title" class="font-black text-base sm:text-lg mb-1">Chính xác!</h3>
+                            <p id="explanation-text" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="next-btn" onclick="nextQuestion()"
+                            class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold px-6 py-3 rounded-xl shadow-md shadow-amber-500/25 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
+                            <span id="next-btn-text">Câu tiếp theo</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MÀN HÌNH 3: TỔNG KẾT ==================== -->
+        <section id="result-screen" class="hidden p-6 sm:p-9 text-center animate-pop">
+            <div class="inline-block p-4 rounded-3xl bg-gradient-to-br from-amber-100 to-yellow-50 border-2 border-amber-300 shadow-inner mb-3">
+                <span id="rank-emoji" class="text-5xl sm:text-6xl block">🏆</span>
+            </div>
+
+            <p class="text-sm font-bold text-teal-700 uppercase tracking-wider">Hoàn thành thử thách!</p>
+            <h2 id="rank-title" class="text-2xl sm:text-3xl font-black text-slate-800 mt-1 mb-1">
+                Nhà Hóa Học Tài Ba
+            </h2>
+            <p id="result-player-name" class="text-slate-500 font-semibold text-sm sm:text-base mb-6">
+                Chúc mừng bạn đã hoàn thành bài luyện tập Cân bằng hóa học!
+            </p>
+
+            <!-- Thống kê chỉ số -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-lg mx-auto mb-6">
+                <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs font-bold text-teal-700 uppercase">Tổng điểm</div>
+                    <div id="final-score" class="text-xl sm:text-3xl font-black text-teal-700 mt-1">0</div>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs font-bold text-emerald-700 uppercase">Số câu đúng</div>
+                    <div id="final-correct" class="text-xl sm:text-3xl font-black text-emerald-700 mt-1">0/10</div>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs font-bold text-amber-700 uppercase">Chuỗi tối đa</div>
+                    <div id="final-max-combo" class="text-xl sm:text-3xl font-black text-amber-600 mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- Tóm tắt lịch sử làm bài -->
+            <div class="text-left max-w-2xl mx-auto mb-6">
+                <h3 class="font-extrabold text-slate-700 text-sm uppercase tracking-wider mb-2.5 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Nhật ký thí nghiệm của bạn</span>
+                </h3>
+                <div id="review-list" class="max-h-60 overflow-y-auto space-y-2.5 pr-1">
+                    <!-- Danh sách tóm tắt câu đã làm -->
+                </div>
+            </div>
+
+            <!-- Nút chơi lại -->
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button onclick="restartGame()"
+                    class="bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 text-white font-extrabold px-8 py-3.5 rounded-2xl shadow-lg shadow-teal-500/30 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2">
+                    <span>🔄</span>
+                    <span>Chơi lại thử thách</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Chân trang nhỏ -->
+    <footer class="mt-4 text-center text-xs text-slate-500 font-semibold z-10">
+        Chương trình Hóa học 11 (GDPT 2018) • Chủ đề: Cân bằng hóa học
+    </footer>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. HỆ THỐNG ÂM THANH TỔNG HỢP BẰNG WEB AUDIO API (KHÔNG CẦN FILE MP3)
+         * =========================================================================
+         */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        // Khởi tạo AudioContext sau tương tác đầu tiên của người dùng
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Bật/tắt âm thanh
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                label.textContent = 'Âm thanh: Bật';
+                initAudio();
+                playClickSound();
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'Âm thanh: Tắt';
+            }
+        }
+
+        // Hàm tạo âm thanh cơ bản
+        function playTone(freq, type, duration, startTimeOffset = 0, volume = 0.2) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const now = audioCtx.currentTime + startTimeOffset;
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {
+                console.warn("Audio playback skipped:", e);
+            }
+        }
+
+        // Tiếng bấm nút nhẹ nhàng
+        function playClickSound() {
+            playTone(620, 'sine', 0.08, 0, 0.15);
+        }
+
+        // Tiếng tích tắc cảnh báo khi còn dưới 5 giây
+        function playTickSound() {
+            playTone(880, 'triangle', 0.06, 0, 0.12);
+        }
+
+        // Âm thanh vui tươi khi trả lời ĐÚNG
+        function playCorrectSound() {
+            playTone(523.25, 'sine', 0.14, 0, 0.22);    // C5
+            playTone(659.25, 'sine', 0.14, 0.1, 0.22);  // E5
+            playTone(783.99, 'sine', 0.28, 0.2, 0.25);  // G5
+        }
+
+        // Âm thanh trầm khi trả lời SAI hoặc HẾT GIỜ
+        function playWrongSound() {
+            playTone(260, 'sawtooth', 0.18, 0, 0.16);
+            playTone(195, 'sawtooth', 0.3, 0.15, 0.16);
+        }
+
+        // Nhạc chúc mừng hoàn thành trò chơi
+        function playFinishSound() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((n, idx) => {
+                playTone(n, 'triangle', 0.22, idx * 0.12, 0.22);
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 2. BỘ 10 CÂU HỎI CHUẨN HÓA HỌC 11 (GDPT 2018 - CHÂN TRỜI SÁNG TẠO)
+         * =========================================================================
+         */
+        const quizData = [
+            {
+                topic: "Phản ứng một chiều & Phản ứng thuận nghịch",
+                question: "Đặc điểm nào sau đây mô tả đúng về phản ứng thuận nghịch (kí hiệu mũi tên ⇌)?",
+                options: [
+                    "Trong cùng điều kiện, phản ứng xảy ra theo hai chiều trái ngược nhau.",
+                    "Các chất tham gia phản ứng chuyển hóa hoàn toàn thành sản phẩm.",
+                    "Phản ứng chỉ xảy ra theo chiều thuận khi đun nóng và chiều nghịch khi làm lạnh.",
+                    "Tốc độ phản ứng thuận luôn lớn hơn tốc độ phản ứng nghịch ở mọi thời điểm."
+                ],
+                correctIndex: 0,
+                explanation: "Phản ứng thuận nghịch là phản ứng xảy ra theo hai chiều ngược nhau trong cùng một điều kiện (ví dụ: N₂(g) + 3H₂(g) ⇌ 2NH₃(g)). Do đó, hiệu suất không bao giờ đạt 100%."
+            },
+            {
+                topic: "Trạng thái cân bằng hóa học",
+                question: "Khi một hệ phản ứng thuận nghịch đạt tới trạng thái cân bằng hóa học, phát biểu nào sau đây là ĐÚNG?",
+                options: [
+                    "Phản ứng thuận và phản ứng nghịch đều dừng lại hoàn toàn.",
+                    "Nồng độ của các chất tham gia luôn bằng nồng độ của các chất sản phẩm.",
+                    "Tốc độ phản ứng thuận bằng tốc độ phản ứng nghịch (vₜ = vₙ) và nồng độ các chất không đổi.",
+                    "Khối lượng các chất sản phẩm luôn lớn hơn khối lượng chất phản ứng."
+                ],
+                correctIndex: 2,
+                explanation: "Cân bằng hóa học là một cân bằng động: tại đó phản ứng thuận và nghịch vẫn tiếp diễn với tốc độ bằng nhau (vₜ = vₙ), nên nồng độ các chất trong hệ giữ nguyên không đổi."
+            },
+            {
+                topic: "Hằng số cân bằng Kc",
+                question: "Cho phản ứng thuận nghịch ở trạng thái cân bằng: N₂(g) + 3H₂(g) ⇌ 2NH₃(g). Biểu thức hằng số cân bằng K꜀ của phản ứng là:",
+                options: [
+                    "K꜀ = [NH₃] / ([N₂]·[H₂])",
+                    "K꜀ = [NH₃]² / ([N₂]·[H₂]³)",
+                    "K꜀ = ([N₂]·[H₂]³) / [NH₃]²",
+                    "K꜀ = 2[NH₃] / ([N₂] + 3[H₂])"
+                ],
+                correctIndex: 1,
+                explanation: "Hằng số cân bằng K꜀ bằng tích nồng độ các chất sản phẩm (số mũ là hệ số tỉ lượng) chia cho tích nồng độ các chất đầu (số mũ là hệ số tỉ lượng): K꜀ = [NH₃]² / ([N₂]·[H₂]³)."
+            },
+            {
+                topic: "Hằng số cân bằng Kc & Chất rắn",
+                question: "Cho phản ứng dị thể: CaCO₃(s) ⇌ CaO(s) + CO₂(g). Biểu thức tính hằng số cân bằng K꜀ nào sau đây chính xác?",
+                options: [
+                    "K꜀ = ([CaO]·[CO₂]) / [CaCO₃]",
+                    "K꜀ = [CO₂] / [CaCO₃]",
+                    "K꜀ = [CO₂]",
+                    "K꜀ = 1 / [CO₂]"
+                ],
+                correctIndex: 2,
+                explanation: "Trong biểu thức hằng số cân bằng K꜀, nồng độ của chất rắn nguyên chất (CaCO₃, CaO) được coi là hằng số nên không có mặt trong biểu thức. Vì vậy K꜀ = [CO₂]."
+            },
+            {
+                topic: "Yếu tố ảnh hưởng đến hằng số Kc",
+                question: "Hằng số cân bằng K꜀ của một phản ứng thuận nghịch xác định chỉ phụ thuộc vào yếu tố nào sau đây?",
+                options: [
+                    "Nồng độ ban đầu của các chất phản ứng.",
+                    "Áp suất chung của hệ phản ứng.",
+                    "Chất xúc tác sử dụng trong phản ứng.",
+                    "Nhiệt độ của hệ phản ứng."
+                ],
+                correctIndex: 3,
+                explanation: "Hằng số cân bằng K꜀ của một phản ứng xác định CHỈ phụ thuộc vào nhiệt độ (và bản chất của phản ứng), không phụ thuộc vào nồng độ, áp suất hay chất xúc tác."
+            },
+            {
+                topic: "Nguyên lí chuyển dịch cân bằng Le Chatelier",
+                question: "Xét hệ cân bằng: 2SO₂(g) + O₂(g) ⇌ 2SO₃(g). Nếu bơm thêm khí O₂ vào bình phản ứng ở nhiệt độ không đổi thì cân bằng sẽ chuyển dịch theo chiều nào?",
+                options: [
+                    "Chiều thuận (tạo thêm SO₃).",
+                    "Chiều nghịch (phân hủy SO₃).",
+                    "Không chuyển dịch vì O₂ là chất khí.",
+                    "Chuyển dịch sang chiều nghịch rồi quay lại trạng thái cũ."
+                ],
+                correctIndex: 0,
+                explanation: "Theo nguyên lí Le Chatelier, khi tăng nồng độ chất tham gia (O₂), cân bằng chuyển dịch theo chiều làm giảm nồng độ O₂, tức là chuyển dịch theo chiều thuận."
+            },
+            {
+                topic: "Ảnh hưởng của nhiệt độ đến cân bằng",
+                question: "Cho cân bằng hóa học: N₂(g) + 3H₂(g) ⇌ 2NH₃(g) có ΔᵣH°₂₉₈ = -91,8 kJ (phản ứng tỏa nhiệt). Khi tăng nhiệt độ của hệ, cân bằng chuyển dịch theo chiều nào?",
+                options: [
+                    "Chiều thuận (tỏa nhiệt).",
+                    "Chiều nghịch (thu nhiệt).",
+                    "Không chuyển dịch vì số mol khí không đổi.",
+                    "Tốc độ thuận và nghịch tăng bằng nhau nên không dịch chuyển."
+                ],
+                correctIndex: 1,
+                explanation: "Vì ΔᵣH° < 0 nên chiều thuận là chiều tỏa nhiệt, chiều nghịch là chiều thu nhiệt. Khi tăng nhiệt độ, cân bằng chuyển dịch theo chiều thu nhiệt (chiều nghịch) để chống lại sự tăng nhiệt độ."
+            },
+            {
+                topic: "Ảnh hưởng của áp suất đến cân bằng",
+                question: "Cho cân bằng: 2NO₂(g, màu nâu đỏ) ⇌ N₂O₄(g, không màu). Khi nén pít-tông để tăng áp suất chung của hệ (giữ nhiệt độ không đổi), màu sắc hỗn hợp khí biến đổi như thế nào?",
+                options: [
+                    "Màu nâu đỏ đậm dần lên do N₂O₄ phân hủy.",
+                    "Màu nâu đỏ nhạt dần đi do cân bằng chuyển dịch theo chiều thuận.",
+                    "Màu sắc hoàn toàn không thay đổi.",
+                    "Chuyển ngay sang màu xanh lam đặc trưng."
+                ],
+                correctIndex: 1,
+                explanation: "Vế trái có 2 mol khí (NO₂), vế phải có 1 mol khí (N₂O₄). Khi tăng áp suất, cân bằng chuyển dịch theo chiều làm giảm số mol khí (chiều thuận tạo N₂O₄ không màu) nên màu nâu đỏ nhạt dần."
+            },
+            {
+                topic: "Trường hợp áp suất không làm dịch chuyển cân bằng",
+                question: "Đối với hệ cân bằng nào sau đây, việc thay đổi áp suất chung của hệ KHÔNG làm chuyển dịch cân bằng?",
+                options: [
+                    "H₂(g) + I₂(g) ⇌ 2HI(g)",
+                    "N₂(g) + 3H₂(g) ⇌ 2NH₃(g)",
+                    "2SO₂(g) + O₂(g) ⇌ 2SO₃(g)",
+                    "PCl₅(g) ⇌ PCl₃(g) + Cl₂(g)"
+                ],
+                correctIndex: 0,
+                explanation: "Ở phản ứng H₂(g) + I₂(g) ⇌ 2HI(g), tổng số mol khí ở hai vế bằng nhau (1 + 1 = 2 mol). Do đó, thay đổi áp suất không làm chuyển dịch cân bằng."
+            },
+            {
+                topic: "Vai trò của chất xúc tác trong cân bằng",
+                question: "Khi thêm chất xúc tác Fe vào hệ đang ở trạng thái cân bằng: N₂(g) + 3H₂(g) ⇌ 2NH₃(g), điều gì sẽ xảy ra?",
+                options: [
+                    "Cân bằng chuyển dịch mạnh theo chiều thuận để tăng hiệu suất NH₃.",
+                    "Hằng số cân bằng K꜀ tăng lên đáng kể.",
+                    "Cân bằng không chuyển dịch, chất xúc tác chỉ giúp hệ đạt trạng thái cân bằng nhanh hơn.",
+                    "Cân bằng chuyển dịch theo chiều nghịch."
+                ],
+                correctIndex: 2,
+                explanation: "Chất xúc tác làm tăng tốc độ phản ứng thuận và tốc độ phản ứng nghịch với mức độ như nhau nên KHÔNG làm chuyển dịch cân bằng, chỉ rút ngắn thời gian đạt tới cân bằng."
+            }
+        ];
+
+        /**
+         * =========================================================================
+         * 3. QUẢN LÝ TRẠNG THÁI TRÒ CHƠI (GAME STATE)
+         * =========================================================================
+         */
+        let playerName = "Nhà Hóa Học Trẻ";
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let timeLeft = 20;
+        const QUESTION_TIME = 20;
+        let timerInterval = null;
+        let isAnswered = false;
+        let userHistory = [];
+
+        // Khởi tạo bong bóng trang trí nền khi tải trang
+        window.onload = function() {
+            createBackgroundBubbles();
+        };
+
+        function createBackgroundBubbles() {
+            const container = document.getElementById('bubbles-container');
+            const count = 14;
+            for (let i = 0; i < count; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble-bg';
+                const size = Math.floor(Math.random() * 45) + 18;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 96}%`;
+                bubble.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                bubble.style.animationDelay = `${Math.random() * 8}s`;
+                container.appendChild(bubble);
+            }
+        }
+
+        // Bắt đầu chơi
+        function startGame() {
+            initAudio();
+            playClickSound();
+
+            const inputVal = document.getElementById('player-name-input').value.trim();
+            playerName = inputVal ? inputVal : "Nhà Hóa Học Trẻ";
+
+            // Reset biến trạng thái
+            currentQuestionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            combo = 0;
+            maxCombo = 0;
+            userHistory = [];
+
+            // Cập nhật giao diện
+            document.getElementById('player-badge').textContent = `🧑‍🔬 ${playerName}`;
+            document.getElementById('score-display').textContent = '0';
+            updateComboUI();
+
+            // Chuyển màn hình
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            loadQuestion();
+        }
+
+        // Tải câu hỏi hiện tại
+        function loadQuestion() {
+            isAnswered = false;
+            const q = quizData[currentQuestionIndex];
+
+            // Cập nhật số thứ tự câu & chủ đề
+            document.getElementById('current-q-num').textContent = currentQuestionIndex + 1;
+            document.getElementById('question-topic').textContent = `🔬 ${q.topic}`;
+            document.getElementById('question-text').textContent = q.question;
+
+            // Ẩn khung giải thích cũ
+            const expBox = document.getElementById('explanation-box');
+            expBox.classList.add('hidden');
+
+            // Render 4 phương án trả lời
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `option-btn-${idx}`;
+                btn.onclick = () => selectAnswer(idx);
+                btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/60 transition-all duration-200 flex items-center gap-3.5 group active:scale-[0.99]";
+                
+                btn.innerHTML = `
+                    <span class="option-letter w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 group-hover:bg-teal-500 group-hover:text-white text-slate-700 font-black flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-bold text-slate-700 text-sm sm:text-base leading-snug flex-1">${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Bắt đầu đếm ngược 20 giây
+            startTimer();
+        }
+
+        // Bộ đếm thời gian mỗi câu
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = QUESTION_TIME;
+            updateTimerUI();
+
+            const startTime = Date.now();
+            let lastSecondPlayed = QUESTION_TIME;
+
+            timerInterval = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                timeLeft = Math.max(0, QUESTION_TIME - elapsed);
+                updateTimerUI();
+
+                const ceilSec = Math.ceil(timeLeft);
+                if (ceilSec <= 5 && ceilSec > 0 && ceilSec < lastSecondPlayed) {
+                    lastSecondPlayed = ceilSec;
+                    playTickSound();
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 100);
+        }
+
+        function updateTimerUI() {
+            const pct = (timeLeft / QUESTION_TIME) * 100;
+            const timerBar = document.getElementById('timer-bar');
+            const timerText = document.getElementById('timer-text');
+
+            timerBar.style.width = `${pct}%`;
+            timerText.textContent = `${Math.ceil(timeLeft)}s`;
+
+            if (timeLeft > 10) {
+                timerBar.className = "h-full bg-gradient-to-r from-teal-400 to-emerald-500 rounded-full transition-all duration-100 ease-linear";
+                timerText.className = "text-teal-600 text-sm font-black";
+            } else if (timeLeft > 5) {
+                timerBar.className = "h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-100 ease-linear";
+                timerText.className = "text-amber-600 text-sm font-black";
+            } else {
+                timerBar.className = "h-full bg-gradient-to-r from-rose-500 to-red-600 rounded-full transition-all duration-100 ease-linear";
+                timerText.className = "text-rose-600 text-sm font-black animate-pulse";
+            }
+        }
+
+        // Xử lý khi người chơi chọn đáp án
+        function selectAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+
+            const q = quizData[currentQuestionIndex];
+            const isCorrect = (selectedIndex === q.correctIndex);
+
+            // Vô hiệu hóa tất cả các nút đáp án và tô màu kết quả
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`option-btn-${i}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-teal-400', 'hover:bg-teal-50/60');
+
+                const letterSpan = btn.querySelector('.option-letter');
+
+                if (i === q.correctIndex) {
+                    // Tô xanh đáp án đúng
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
+                    letterSpan.className = "option-letter w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 text-white font-black flex items-center justify-center shrink-0";
+                    letterSpan.textContent = "✓";
+                } else if (i === selectedIndex && !isCorrect) {
+                    // Tô đỏ đáp án chọn sai
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'animate-shake');
+                    letterSpan.className = "option-letter w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-500 text-white font-black flex items-center justify-center shrink-0";
+                    letterSpan.textContent = "✕";
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            }
+
+            // Tính điểm & Combo
+            let earnedPoints = 0;
+            if (isCorrect) {
+                playCorrectSound();
+                correctCount++;
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+
+                // Điểm cơ bản 100 + thưởng tốc độ (tối đa 50) + thưởng combo (20 * (combo-1))
+                const speedBonus = Math.round((timeLeft / QUESTION_TIME) * 50);
+                const comboBonus = (combo - 1) * 20;
+                earnedPoints = 100 + speedBonus + comboBonus;
+                score += earnedPoints;
+
+                document.getElementById('score-display').textContent = score;
+                updateComboUI();
+                showExplanation(true, `Chính xác! (+${earnedPoints} điểm)`, q.explanation);
+            } else {
+                playWrongSound();
+                combo = 0;
+                updateComboUI();
+                showExplanation(false, "Chưa chính xác rồi!", q.explanation);
+            }
+
+            // Lưu vào lịch sử
+            userHistory.push({
+                qNum: currentQuestionIndex + 1,
+                question: q.question,
+                userChoice: q.options[selectedIndex],
+                correctChoice: q.options[q.correctIndex],
+                isCorrect: isCorrect,
+                isTimeout: false
+            });
+        }
+
+        // Xử lý khi hết 20 giây mà chưa trả lời
+        function handleTimeOut() {
+            if (isAnswered) return;
+            isAnswered = true;
+            playWrongSound();
+
+            const q = quizData[currentQuestionIndex];
+            combo = 0;
+            updateComboUI();
+
+            // Hiển thị đáp án đúng
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`option-btn-${i}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-teal-400', 'hover:bg-teal-50/60');
+                const letterSpan = btn.querySelector('.option-letter');
+
+                if (i === q.correctIndex) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    letterSpan.className = "option-letter w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 text-white font-black flex items-center justify-center shrink-0";
+                    letterSpan.textContent = "✓";
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            }
+
+            showExplanation(false, "⏰ Hết giờ mất rồi!", q.explanation);
+
+            userHistory.push({
+                qNum: currentQuestionIndex + 1,
+                question: q.question,
+                userChoice: "Hết thời gian",
+                correctChoice: q.options[q.correctIndex],
+                isCorrect: false,
+                isTimeout: true
+            });
+        }
+
+        // Hiển thị khung giải thích kiến thức
+        function showExplanation(isSuccess, titleText, expText) {
+            const expBox = document.getElementById('explanation-box');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('explanation-text');
+            const nextBtnText = document.getElementById('next-btn-text');
+
+            expBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isSuccess) {
+                expBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                icon.textContent = '🎉';
+                title.className = 'font-black text-base sm:text-lg mb-1 text-emerald-800';
+            } else {
+                expBox.classList.add('bg-rose-50', 'border-rose-300');
+                icon.textContent = '🧪';
+                title.className = 'font-black text-base sm:text-lg mb-1 text-rose-800';
+            }
+
+            title.textContent = titleText;
+            text.textContent = expText;
+
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtnText.textContent = "Xem bảng tổng kết";
+            } else {
+                nextBtnText.textContent = "Câu tiếp theo";
+            }
+        }
+
+        // Cập nhật huy hiệu Combo
+        function updateComboUI() {
+            const badge = document.getElementById('combo-badge');
+            const count = document.getElementById('combo-count');
+            if (combo >= 2) {
+                badge.classList.remove('hidden');
+                count.textContent = combo;
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Chuyển sang câu tiếp theo hoặc màn hình kết thúc
+        function nextQuestion() {
+            playClickSound();
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        // Hiển thị màn hình tổng kết điểm số
+        function showResultScreen() {
+            clearInterval(timerInterval);
+            playFinishSound();
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // Xếp hạng danh hiệu Hóa học
+            let rankTitle = "";
+            let rankEmoji = "";
+            if (correctCount >= 9) {
+                rankTitle = "Giáo Sư Cân Bằng Động";
+                rankEmoji = "👑";
+            } else if (correctCount >= 7) {
+                rankTitle = "Chuyên Gia Le Chatelier";
+                rankEmoji = "🏆";
+            } else if (correctCount >= 5) {
+                rankTitle = "Kỹ Sư Phòng Thí Nghiệm";
+                rankEmoji = "⚗️";
+            } else {
+                rankTitle = "Thực Tập Sinh Hóa Học";
+                rankEmoji = "🔬";
+            }
+
+            document.getElementById('rank-emoji').textContent = rankEmoji;
+            document.getElementById('rank-title').textContent = rankTitle;
+            document.getElementById('result-player-name').textContent = `Nhà hóa học: ${playerName}`;
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-correct').textContent = `${correctCount}/${quizData.length}`;
+            document.getElementById('final-max-combo').textContent = `${maxCombo}🔥`;
+
+            // Render nhật ký tóm tắt từng câu
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            userHistory.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border ${item.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} text-xs sm:text-sm`;
+                
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 font-bold text-slate-800 mb-1">
+                        <span>Câu ${item.qNum}: ${item.question}</span>
+                        <span class="shrink-0">${item.isCorrect ? '✅' : '❌'}</span>
+                    </div>
+                    ${!item.isCorrect ? `
+                        <p class="text-rose-700 text-xs">• Bạn chọn: <span class="font-semibold">${item.userChoice}</span></p>
+                        <p class="text-emerald-700 text-xs">• Đáp án đúng: <span class="font-semibold">${item.correctChoice}</span></p>
+                    ` : `
+                        <p class="text-emerald-700 text-xs">• Đáp án đúng: <span class="font-semibold">${item.correctChoice}</span></p>
+                    `}
+                `;
+                reviewList.appendChild(card);
+            });
+        }
+
+        // Chơi lại từ đầu
+        function restartGame() {
+            playClickSound();
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
